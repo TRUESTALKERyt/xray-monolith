@@ -1,0 +1,35 @@
+# Test build for the SetMouseCursor binding: 2026.5.15 + one line, DX11-AVX only
+name: cursor-test
+on:
+  push:
+    branches: [ "cursor-test" ]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2025
+    steps:
+    - name: Configure Pagefile
+      uses: al-cheb/configure-pagefile-action@v1.3
+      with:
+        minimum-size: 8GB
+        maximum-size: 8GB
+        disk-root: "C:"
+    - name: Checkout repo
+      uses: actions/checkout@v4
+    - name: Init submodules
+      uses: snickerbockers/submodules-init@v4
+    - name: setup-msbuild
+      uses: microsoft/setup-msbuild@v2
+      with:
+        vs-version: '[17.0, 18.0)'
+        msbuild-architecture: "x64"
+    - name: Build DX11-AVX
+      run: msbuild /p:Configuration=DX11-AVX src/engine-vs2022.sln
+    - name: Upload Exe
+      uses: actions/upload-artifact@v4.6.0
+      with:
+        name: DX11-AVX_exe
+        path: ./_build/_game/bin_dbg/*.exe
+        if-no-files-found: "error"
+        retention-days: 3
